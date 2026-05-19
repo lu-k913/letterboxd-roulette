@@ -141,12 +141,18 @@ builder.defineCatalogHandler(async ({ type, id, extra }) => {
 });
 
 const { getRouter } = require('stremio-addon-sdk');
+const express = require('express');
+
+const addonInterface = builder.getInterface();
+const router = getRouter(addonInterface);
 
 if (process.env.VERCEL) {
-    // Mode Vercel (production)
-    module.exports = getRouter(builder.getInterface());
+    // Mode Vercel : on monte le router dans une app Express
+    const app = express();
+    app.use(router);
+    module.exports = app;
 } else {
-    // Mode local (dev)
-    serveHTTP(builder.getInterface(), { port: 3000 });
+    // Mode local : serveur HTTP classique
+    serveHTTP(addonInterface, { port: 3000 });
     console.log('🎬 Roulette Cinéma lancée sur http://127.0.0.1:3000/manifest.json');
 }
